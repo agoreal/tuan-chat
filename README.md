@@ -150,5 +150,3 @@ MIT License
 - [Ollama](https://ollama.com) — Local LLM runtime engine
 - [marked.js](https://github.com/markedjs/marked) — Markdown parsing
 - [highlight.js](https://github.com/highlightjs/highlight.js) — Code syntax highlighting
-
-```
