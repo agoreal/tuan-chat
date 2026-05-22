@@ -1,153 +1,155 @@
 ```markdown
 # Ollama Chat UI
 
-一个轻量、零依赖的本地大模型聊天界面，基于 [Ollama](https://ollama.com) API，纯 HTML/CSS/JS 实现，无需构建工具，双击即用。
+A lightweight, zero-dependency chat interface for local LLMs, powered by [Ollama](https://ollama.com) API. Pure HTML/CSS/JS, no build tools required — just double-click to start.
+
+[中文文档](README_zh.md)
 
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Version](https://img.shields.io/badge/version-0.2-green)
 
-## 特性
+## Features
 
-- **零依赖** — 不需要 npm、不需要 Node.js、不需要构建工具
-- **多标签对话** — 同时进行多个独立对话
-- **流式输出** — 打字机效果，实时生成
-- **多轮上下文** — 自动传递历史消息
-- **Markdown 渲染** — 标题、列表、表格、引用、粗斜体
-- **代码高亮** — 支持几十种编程语言，带行号和一键复制
-- **代码折叠** — 长代码块自动折叠
-- **对话搜索** — `Ctrl + /` 打开搜索，高亮匹配，上下跳转
-- **节点树目录** — 右侧快速导航，hover 展开详情，点击定位
-- **导出对话** — 支持 Markdown 和 JSON 格式
-- **快捷提问模板** — 可自定义常用提问，一键填入
-- **字体大小调节** — A-/A+ 按钮，设置持久化
-- **智能滚动** — 生成时自由翻阅历史，不被打扰
-- **停止生成** — 随时中断模型输出
-- **暗色主题** — Dracula 风格，高斯模糊目录面板
-- **数据本地存储** — 所有对话保存在浏览器 localStorage
+- **Zero dependencies** — No npm, no Node.js, no build tools
+- **Multi-tab conversations** — Run multiple independent chats simultaneously
+- **Streaming output** — Typewriter effect, real-time generation
+- **Multi-turn context** — Automatic history propagation
+- **Markdown rendering** — Headings, lists, tables, blockquotes, bold/italic
+- **Code highlighting** — Dozens of languages with line numbers and one-click copy
+- **Code folding** — Long code blocks auto-collapse
+- **Chat search** — `Ctrl + /` to search, highlight matches, navigate up/down
+- **Tree directory** — Right-side quick navigation, hover to expand, click to locate
+- **Export conversations** — Markdown and JSON formats
+- **Quick prompt templates** — Customizable, one-click to fill
+- **Font size control** — A-/A+ buttons with persistent settings
+- **Smart scroll** — Browse history freely while generating
+- **Stop generation** — Interrupt model output at any time
+- **Dark theme** — Dracula style with glassmorphism directory panel
+- **Local storage** — All conversations saved in browser localStorage
 
-## 快速开始
+## Quick Start
 
-### 1. 安装 Ollama
+### 1. Install Ollama
 
-前往 [ollama.com](https://ollama.com) 下载安装。
+Download and install from [ollama.com](https://ollama.com).
 
-### 2. 下载模型
+### 2. Download a model
 
 ```bash
 ollama pull qwen2.5:7b
 ```
 
-### 3. 启动 Ollama
+### 3. Start Ollama
 
 ```bash
 ollama serve
 ```
 
-### 4. 打开界面
+### 4. Open the interface
 
-直接双击 `index.html`，在浏览器中打开即可。
+Double-click `index.html` to open it in your browser.
 
-## 配置
+## Configuration
 
-编辑 `js/config.js` 自定义设置：
+Edit `js/config.js` to customize:
 
 ```javascript
 const CONFIG = {
-    model: "qwen2.5:7b",              // 模型名称
-    apiUrl: "http://127.0.0.1:11434/api/chat",  // Ollama API 地址
-    defaultTemplates: [                 // 默认快捷提问模板
-        "用 Python 写一个示例",
-        "解释一下这个概念",
-        "帮我优化这段代码",
+    model: "qwen2.5:7b",                       // Model name
+    apiUrl: "http://127.0.0.1:11434/api/chat",  // Ollama API endpoint
+    defaultTemplates: [                          // Default prompt templates
+        "Write an example in Python",
+        "Explain this concept",
+        "Optimize this code",
     ]
 };
 ```
 
-支持所有 Ollama 兼容模型，例如：
+Supports all Ollama-compatible models:
 
-- `qwen2.5:7b` — 中文对话
-- `llama3.1:8b` — 英文对话
-- `deepseek-llm:7b-base` — 续写创作
-- `codellama:7b` — 代码生成
+- `qwen2.5:7b` — Chinese & English chat
+- `llama3.1:8b` — English chat
+- `deepseek-llm:7b-base` — Creative writing
+- `codellama:7b` — Code generation
 
-## 快捷键
+## Keyboard Shortcuts
 
-| 快捷键 | 功能 |
-|--------|------|
-| `Enter` | 发送消息 |
-| `Shift + Enter` | 输入框换行 |
-| `Ctrl + /` | 打开/关闭搜索 |
-| `Enter`（搜索框内） | 下一个匹配 |
-| `Shift + Enter`（搜索框内） | 上一个匹配 |
-| `Esc` | 关闭搜索 |
+| Shortcut | Action |
+|----------|--------|
+| `Enter` | Send message |
+| `Shift + Enter` | New line in input |
+| `Ctrl + /` | Toggle search |
+| `Enter` (in search) | Next match |
+| `Shift + Enter` (in search) | Previous match |
+| `Esc` | Close search |
 
-## 项目结构
+## Project Structure
 
 ```
 ollama-chat-ui/
-├── index.html              入口页面
+├── index.html              Entry page
 ├── css/
-│   └── style.css           全部样式（暗色主题、间距系统）
+│   └── style.css           All styles (dark theme, spacing system)
 ├── js/
-│   ├── config.js           配置常量（模型、API、模板）
-│   ├── utils.js            工具函数（导出、格式化）
-│   ├── markdown.js         Markdown 渲染 + 代码高亮
-│   ├── conversation.js     对话数据管理 + 持久化
-│   ├── tabs.js             标签栏渲染
-│   ├── renderer.js         聊天渲染 + 搜索 + 节点树目录
-│   ├── sender.js           消息发送 + 流式接收 + 停止
-│   └── app.js              事件绑定 + 字体 + 导出 + 模板
+│   ├── config.js           Configuration (model, API, templates)
+│   ├── utils.js            Utility functions (export, formatting)
+│   ├── markdown.js         Markdown rendering + code highlighting
+│   ├── conversation.js     Conversation data management + persistence
+│   ├── tabs.js             Tab bar rendering
+│   ├── renderer.js         Chat rendering + search + tree directory
+│   ├── sender.js           Message sending + streaming + stop
+│   └── app.js              Event binding + font + export + templates
 └── README.md
 ```
 
-## 浏览器兼容
+## Browser Compatibility
 
-| 浏览器 | 支持 |
-|--------|------|
-| Chrome 90+ | 完全支持 |
-| Edge 90+ | 完全支持 |
-| Firefox 90+ | 完全支持 |
-| Safari 15+ | 基本支持 |
+| Browser | Support |
+|---------|---------|
+| Chrome 90+ | Full support |
+| Edge 90+ | Full support |
+| Firefox 90+ | Full support |
+| Safari 15+ | Basic support |
 
-## 截图
+## Screenshot
 
 ```
 ┌──────────────────────────────────────────────────────┐
-│  新对话 +           ⤓  A- 15 A+                      │
+│  New Chat +           ⤓  A- 15 A+                    │
 ├──────────────────────────────────────────────────────┤
 │                                              ┌──────┐│
-│  用户：写一首关于春天的诗               写一首诗  ─││
-│  春风拂面柳依依，                         翻译英文  ─││
-│  细雨如丝润物知。                         帮我优化  ─││
+│  User: Write a poem about spring      Poem     ─││
+│  Spring breeze touches the willows... Translate  ─││
+│  Fine rain moistens the earth.         Optimize  ─││
 │                                              └──────┘│
-│  用户：翻译成英文                                    │
+│  User: Translate to English                          │
 │  Spring breeze touches the willows...               │
 │                                                      │
 │  ┌──────────────────────────────────────────────┐    │
 │  │                                     ●        │    │
 │  └──────────────────────────────────────────────┘    │
-│  v0.2 · 基于 Ollama · 完全本地运行 · 数据不出本机    │
+│  v0.2 · Powered by Ollama · Fully local · No data leaks│
 └──────────────────────────────────────────────────────┘
 ```
 
-## 为什么选择 Ollama Chat UI？
+## Why Ollama Chat UI?
 
-| 对比 | Ollama Chat UI | Open WebUI | 浏览器插件 |
-|------|---------------|------------|-----------|
-| 安装 | 双击即用 | 需要 Docker | 需要安装扩展 |
-| 体积 | < 100KB | ~1GB | ~50MB |
-| 依赖 | 无 | Docker + Python | 浏览器特定 |
-| 离线 | 完全离线 | 需要服务端 | 需要服务端 |
-| 自定义 | 改 JS 文件 | 复杂配置 | 受限于扩展 API |
+| Compare | Ollama Chat UI | Open WebUI | Browser Extensions |
+|---------|---------------|------------|-------------------|
+| Install | Double-click | Needs Docker | Needs extension |
+| Size | < 100KB | ~1GB | ~50MB |
+| Dependencies | None | Docker + Python | Browser-specific |
+| Offline | Fully offline | Needs server | Needs server |
+| Customization | Edit JS files | Complex config | Limited by API |
 
-## 许可证
+## License
 
 MIT License
 
-## 致谢
+## Acknowledgments
 
-- [Ollama](https://ollama.com) — 本地大模型运行引擎
-- [marked.js](https://github.com/markedjs/marked) — Markdown 解析
-- [highlight.js](https://github.com/highlightjs/highlight.js) — 代码语法高亮
+- [Ollama](https://ollama.com) — Local LLM runtime engine
+- [marked.js](https://github.com/markedjs/marked) — Markdown parsing
+- [highlight.js](https://github.com/highlightjs/highlight.js) — Code syntax highlighting
 
 ```
