@@ -1,4 +1,3 @@
-```markdown
 [English](README.md)
 
 # Ollama Chat UI
