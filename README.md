@@ -1,4 +1,3 @@
-```markdown
 # Ollama Chat UI
 
 A lightweight, zero-dependency chat interface for local LLMs, powered by [Ollama](https://ollama.com) API. Pure HTML/CSS/JS, no build tools required — just double-click to start.
