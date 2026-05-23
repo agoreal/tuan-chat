@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>TuanChat - Tests</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Maple Mono NF CN", "Microsoft YaHei", monospace;
+            background: #0d0d0d;
+            color: #f0ece4;
+            padding: 32px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 1.2rem;
+            font-weight: normal;
+            color: #e8c547;
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            color: #7a7570;
+            font-size: 0.85rem;
+            margin-bottom: 24px;
+        }
+        #btnRun {
+            padding: 8px 20px;
+            background: #e8c547;
+            color: #0d0d0d;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 24px;
+            transition: filter 0.2s;
+        }
+        #btnRun:hover { filter: brightness(1.15); }
+        .result-line {
+            padding: 6px 0;
+            font-size: 0.85rem;
+            border-bottom: 1px solid #1a1a1a;
+        }
+        .result-line.pass { color: #50fa7b; }
+        .result-line.fail { color: #ff5555; }
+        .summary {
+            margin-top: 20px;
+            padding: 14px 18px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+        .summary.all-pass {
+            background: rgba(80, 250, 123, 0.08);
+            border: 1px solid #50fa7b;
+            color: #50fa7b;
+        }
+        .summary.has-fail {
+            background: rgba(255, 85, 85, 0.08);
+            border: 1px solid #ff5555;
+            color: #ff5555;
+        }
+        .no-tests {
+            color: #7a7570;
+            font-size: 0.85rem;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+    <h1>TuanChat - Unit Tests</h1>
+    <p class="subtitle">v0.3 development tests</p>
+    <button id="btnRun">Run All Tests</button>
+    <div id="results"></div>
+
+    <!-- 测试框架 -->
+    <script src="test-runner.js"></script>
+
+    <!-- 测试用例 -->
+    <script src="test-utils.js"></script>
+    <script src="test-conversation.js"></script>
+    <script src="test-detection.js"></script>
+    <script src="test-error.js"></script>
+</body>
+</html>
