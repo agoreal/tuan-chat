@@ -1,15 +1,46 @@
-[English](README.md)
+# TuanChat
 
-# Ollama Chat UI
+一个轻量、好看的大语言模型聊天界面，支持本地和云端任意后端。
 
-一个轻量、零依赖的本地大模型聊天界面，基于 [Ollama](https://ollama.com) API，纯 HTML/CSS/JS 实现，无需构建工具，双击即用。
+一只叫团子的泰迪犬陪你聊任何大模型。
 
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Version](https://img.shields.io/badge/version-0.2-green)
 
+```text
+┌──────────────────────────────────────────────────────────────┐
+│  TuanChat                                                     │
+│                                                               │
+│  连接任意 LLM 后端                                           │
+│  ┌──────────────┬──────────────┬──────────────┐              │
+│  │ Ollama       │ OpenAI       │ DeepSeek     │              │
+│  │ LM Studio    │ Claude API   │ vLLM         │              │
+│  │ llamafile    │ 任意兼容 OpenAI API 的后端    │             │
+│  └──────────────┴──────────────┴──────────────┘              │
+│                                                               │
+│  轻量  ·  好看  ·  易用                                      │
+│  < 100KB  ·  零依赖  ·  双击即用                              │
+└──────────────────────────────────────────────────────────────┘
+```
+
+### 为什么选择 TuanChat
+
+**一个界面，连接所有大模型。** 无论模型跑在你的电脑上还是云端，TuanChat 都能通过统一的界面连接。不需要 Docker、不需要 Node.js、不需要构建工具，双击 `index.html` 就能用。
+
+| | TuanChat | Open WebUI | LM Studio | ChatBox |
+|---|----------|------------|-----------|---------|
+| 体积 | **< 100KB** | ~1GB | ~500MB | ~200MB |
+| 安装 | **双击即用** | 需要 Docker | 安装包 | 安装包 |
+| 依赖 | **零** | Docker + Python | Electron | Electron |
+| 本地模型 | ✓ | ✓ | ✓ | ✓ |
+| 云端 API | ✓ | ✓ | ✗ | ✓ |
+| 自定义 | 改 JS 文件 | 复杂配置 | 受限 | 受限 |
+
 ## 特性
 
-- **零依赖** — 不需要 npm、不需要 Node.js、不需要构建工具
+- **本地 + 云端** — 支持 Ollama、OpenAI、DeepSeek、LM Studio、vLLM、llamafile 及所有兼容 OpenAI API 的后端
+- **零依赖** — 不需要 npm、不需要 Node.js、不需要构建工具，纯 HTML/CSS/JS
+- **极轻量** — 总体积不到 100KB，秒开
 - **多标签对话** — 同时进行多个独立对话
 - **流式输出** — 打字机效果，实时生成
 - **多轮上下文** — 自动传递历史消息
@@ -28,25 +59,38 @@
 
 ## 快速开始
 
-### 1. 安装 Ollama
+### 使用 Ollama（本地模型推荐）
 
-前往 [ollama.com](https://ollama.com) 下载安装。
+1. 前往 [ollama.com](https://ollama.com) 安装 Ollama
+2. 下载模型：`ollama pull qwen2.5:7b`
+3. 启动 Ollama：`ollama serve`
+4. 双击 `index.html`
 
-### 2. 下载模型
+### 使用 OpenAI / DeepSeek 等云端 API
 
-```bash
-ollama pull qwen2.5:7b
+1. 双击 `index.html`
+2. 编辑 `js/config.js`，填入你的 API 地址和密钥：
+
+```javascript
+const CONFIG = {
+    model: "gpt-4o",
+    apiUrl: "https://api.openai.com/v1/chat/completions",
+    apiKey: "sk-your-api-key"
+};
 ```
 
-### 3. 启动 Ollama
+### 使用 LM Studio / llamafile 等本地后端
 
-```bash
-ollama serve
+1. 启动你的后端（如 LM Studio 的本地服务器）
+2. 双击 `index.html`
+3. 编辑 `js/config.js`，设置 API 地址：
+
+```javascript
+const CONFIG = {
+    model: "your-model-name",
+    apiUrl: "http://127.0.0.1:1234/v1/chat/completions"
+};
 ```
-
-### 4. 打开界面
-
-直接双击 `index.html`，在浏览器中打开即可。
 
 ## 配置
 
@@ -54,22 +98,16 @@ ollama serve
 
 ```javascript
 const CONFIG = {
-    model: "qwen2.5:7b",              // 模型名称
-    apiUrl: "http://127.0.0.1:11434/api/chat",  // Ollama API 地址
-    defaultTemplates: [                 // 默认快捷提问模板
+    model: "qwen2.5:7b",                       // 模型名称
+    apiUrl: "http://127.0.0.1:11434/api/chat",  // API 地址
+    apiKey: "",                                  // API 密钥（云端 API 用）
+    defaultTemplates: [                          // 默认快捷提问模板
         "用 Python 写一个示例",
         "解释一下这个概念",
         "帮我优化这段代码",
     ]
 };
 ```
-
-支持所有 Ollama 兼容模型，例如：
-
-- `qwen2.5:7b` — 中文对话
-- `llama3.1:8b` — 英文对话
-- `deepseek-llm:7b-base` — 续写创作
-- `codellama:7b` — 代码生成
 
 ## 快捷键
 
@@ -84,8 +122,8 @@ const CONFIG = {
 
 ## 项目结构
 
-```
-ollama-chat-ui/
+```text
+tuan-chat/
 ├── index.html              入口页面
 ├── css/
 │   └── style.css           全部样式（暗色主题、间距系统）
@@ -110,37 +148,6 @@ ollama-chat-ui/
 | Firefox 90+ | 完全支持 |
 | Safari 15+ | 基本支持 |
 
-## 截图
-
-```
-┌──────────────────────────────────────────────────────┐
-│  新对话 +           ⤓  A- 15 A+                      │
-├──────────────────────────────────────────────────────┤
-│                                              ┌──────┐│
-│  用户：写一首关于春天的诗               写一首诗  ─││
-│  春风拂面柳依依，                         翻译英文  ─││
-│  细雨如丝润物知。                         帮我优化  ─││
-│                                              └──────┘│
-│  用户：翻译成英文                                    │
-│  Spring breeze touches the willows...               │
-│                                                      │
-│  ┌──────────────────────────────────────────────┐    │
-│  │                                     ●        │    │
-│  └──────────────────────────────────────────────┘    │
-│  v0.2 · 基于 Ollama · 完全本地运行 · 数据不出本机    │
-└──────────────────────────────────────────────────────┘
-```
-
-## 为什么选择 Ollama Chat UI？
-
-| 对比 | Ollama Chat UI | Open WebUI | 浏览器插件 |
-|------|---------------|------------|-----------|
-| 安装 | 双击即用 | 需要 Docker | 需要安装扩展 |
-| 体积 | < 100KB | ~1GB | ~50MB |
-| 依赖 | 无 | Docker + Python | 浏览器特定 |
-| 离线 | 完全离线 | 需要服务端 | 需要服务端 |
-| 自定义 | 改 JS 文件 | 复杂配置 | 受限于扩展 API |
-
 ## 许可证
 
 MIT License
@@ -150,5 +157,3 @@ MIT License
 - [Ollama](https://ollama.com) — 本地大模型运行引擎
 - [marked.js](https://github.com/markedjs/marked) — Markdown 解析
 - [highlight.js](https://github.com/highlightjs/highlight.js) — 代码语法高亮
-
-```
