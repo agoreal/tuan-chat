@@ -1295,3 +1295,399 @@ body {
         width: 180px;
     }
 }
+/* ========== 设置按钮 ========== */
+.settings-toggle {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+}
+
+.settings-toggle:hover {
+    color: var(--accent);
+}
+
+/* ========== 设置弹窗 ========== */
+.settings-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    animation: fadeIn 0.15s ease;
+}
+
+.settings-modal.hidden { display: none; }
+
+.settings-content {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 var(--sp-4);
+    overflow: hidden;
+    animation: fadeUp 0.2s ease;
+}
+
+.settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--sp-4);
+    border-bottom: 1px solid var(--border);
+}
+
+.settings-title {
+    font-size: 1rem;
+    color: var(--text);
+}
+
+.settings-close-btn {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+}
+
+.settings-close-btn:hover {
+    color: var(--text);
+    background: var(--surface3);
+}
+
+.settings-body {
+    padding: var(--sp-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+}
+
+.settings-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+}
+
+.settings-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.label-optional {
+    color: var(--muted);
+    opacity: 0.6;
+}
+
+.settings-input,
+.settings-select {
+    padding: var(--sp-2) var(--sp-3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 0.9rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+}
+
+.settings-input:focus,
+.settings-select:focus {
+    border-color: var(--accent);
+}
+
+.settings-input::placeholder { color: var(--muted); }
+
+.settings-select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a7570' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+}
+
+.settings-select option {
+    background: var(--surface);
+    color: var(--text);
+}
+
+/* 后端状态 */
+.backend-status {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-2) var(--sp-3);
+    background: var(--surface2);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+    flex-shrink: 0;
+}
+
+.status-dot.connected {
+    background: var(--success);
+    box-shadow: 0 0 6px rgba(80, 250, 123, 0.4);
+}
+
+.status-dot.disconnected {
+    background: var(--danger);
+}
+
+.status-dot.checking {
+    background: var(--accent);
+    animation: pulse 1s ease infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+.status-text {
+    font-size: 0.85rem;
+    color: var(--text);
+}
+
+/* 设置按钮组 */
+.settings-actions {
+    display: flex;
+    gap: var(--sp-2);
+    justify-content: flex-end;
+    padding-top: var(--sp-2);
+}
+
+.settings-btn {
+    padding: var(--sp-2) var(--sp-4);
+    border: none;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.settings-btn.secondary {
+    background: var(--surface2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+}
+
+.settings-btn.secondary:hover {
+    color: var(--text);
+    border-color: var(--text);
+}
+
+.settings-btn.primary {
+    background: var(--accent);
+    color: #0d0d0d;
+    font-weight: bold;
+}
+
+.settings-btn.primary:hover {
+    filter: brightness(1.1);
+}
+
+.settings-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    filter: none;
+}
+
+/* ========== Toast 通知 ========== */
+.toast-container {
+    position: fixed;
+    top: var(--sp-4);
+    right: var(--sp-4);
+    z-index: 20000;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    pointer-events: none;
+}
+
+.toast {
+    padding: var(--sp-3) var(--sp-4);
+    border-radius: 12px;
+    font-size: 0.85rem;
+    color: var(--text);
+    pointer-events: auto;
+    opacity: 0;
+    transform: translateX(20px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    max-width: 360px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.toast-info {
+    background: rgba(36, 36, 36, 0.9);
+    border: 1px solid var(--border);
+}
+
+.toast-error {
+    background: rgba(255, 85, 85, 0.15);
+    border: 1px solid rgba(255, 85, 85, 0.3);
+}
+
+.toast-success {
+    background: rgba(80, 250, 123, 0.1);
+    border: 1px solid rgba(80, 250, 123, 0.3);
+}
+
+/* ========== 引导页 ========== */
+.onboarding {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--sp-6);
+}
+
+.onboarding-card {
+    max-width: 520px;
+    width: 100%;
+    text-align: center;
+}
+
+.onboarding-title {
+    font-size: 1.5rem;
+    color: var(--text);
+    font-weight: 300;
+    margin-bottom: var(--sp-2);
+}
+
+.onboarding-subtitle {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: var(--sp-6);
+}
+
+.onboarding-steps {
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: var(--sp-5);
+    margin-bottom: var(--sp-5);
+}
+
+.onboarding-step {
+    display: flex;
+    gap: var(--sp-3);
+    padding: var(--sp-3) 0;
+}
+
+.onboarding-step + .onboarding-step {
+    border-top: 1px solid var(--border);
+}
+
+.step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #0d0d0d;
+    font-size: 0.75rem;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.step-content {
+    flex: 1;
+}
+
+.step-title {
+    font-size: 0.9rem;
+    color: var(--text);
+    margin-bottom: var(--sp-1);
+}
+
+.step-detail {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.step-cmd {
+    display: inline-block;
+    margin-top: var(--sp-1);
+    padding: var(--sp-1) var(--sp-2);
+    background: var(--surface2);
+    border-radius: 6px;
+    font-family: "Maple Mono NF CN", monospace;
+    font-size: 0.8rem;
+    color: var(--accent);
+}
+
+.step-link {
+    color: #8be9fd;
+    text-decoration: none;
+}
+
+.step-link:hover { text-decoration: underline; }
+
+.onboarding-actions {
+    display: flex;
+    gap: var(--sp-3);
+    justify-content: center;
+}
+
+.onboarding-btn {
+    padding: var(--sp-2) var(--sp-5);
+    border: none;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.onboarding-btn.primary {
+    background: var(--accent);
+    color: #0d0d0d;
+    font-weight: bold;
+}
+
+.onboarding-btn.primary:hover { filter: brightness(1.1); }
+
+.onboarding-btn.secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.onboarding-btn.secondary:hover { border-color: var(--accent); }

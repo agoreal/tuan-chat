@@ -1,8 +1,11 @@
+// ========== 全局后端状态 ==========
+var currentBackend = null;
+
 // ========== 字体大小 ==========
-let currentFontSize = CONFIG.defaultFontSize;
+var currentFontSize = CONFIG.defaultFontSize;
 
 function loadFontSize() {
-    const saved = localStorage.getItem(CONFIG.fontSizeKey);
+    var saved = localStorage.getItem(CONFIG.fontSizeKey);
     if (saved) currentFontSize = parseInt(saved);
     applyFontSize();
 }
@@ -13,7 +16,7 @@ function saveFontSize() {
 
 function applyFontSize() {
     document.documentElement.style.setProperty("--font-size", currentFontSize);
-    const label = document.getElementById("fontLabel");
+    var label = document.getElementById("fontLabel");
     if (label) label.textContent = currentFontSize;
 }
 
@@ -33,16 +36,170 @@ function decreaseFontSize() {
     }
 }
 
+// ========== Toast 通知 ==========
+function showToast(message, type) {
+    if (!type) type = "info";
+    var container = document.getElementById("toastContainer");
+    var toast = document.createElement("div");
+    toast.className = "toast toast-" + type;
+    toast.textContent = message;
+    container.appendChild(toast);
+
+    requestAnimationFrame(function () {
+        toast.classList.add("show");
+    });
+
+    setTimeout(function () {
+        toast.classList.remove("show");
+        setTimeout(function () {
+            toast.remove();
+        }, 300);
+    }, 3000);
+}
+
+// ========== 设置面板 ==========
+var settingsTempBackend = null;
+
+function openSettings() {
+    var modal = document.getElementById("settingsModal");
+    modal.classList.remove("hidden");
+
+    // 填充当前配置
+    if (currentBackend) {
+        document.getElementById("settingsType").value = currentBackend.type || "ollama";
+        document.getElementById("settingsApiUrl").value = currentBackend.baseUrl || "";
+        document.getElementById("settingsApiKey").value = currentBackend.apiKey || "";
+        updateSettingsStatus(true, currentBackend.name);
+        populateSettingsModels(currentBackend.models, currentBackend.model);
+    } else {
+        document.getElementById("settingsType").value = "ollama";
+        document.getElementById("settingsApiUrl").value = "http://127.0.0.1:11434";
+        document.getElementById("settingsApiKey").value = "";
+        updateSettingsStatus(false, "未连接");
+        populateSettingsModels([]);
+    }
+
+    settingsTempBackend = null;
+}
+
+function closeSettings() {
+    document.getElementById("settingsModal").classList.add("hidden");
+    settingsTempBackend = null;
+}
+
+function updateSettingsStatus(connected, text) {
+    var dot = document.getElementById("statusDot");
+    var statusText = document.getElementById("statusText");
+
+    dot.className = "status-dot";
+    if (connected === true) dot.classList.add("connected");
+    else if (connected === false) dot.classList.add("disconnected");
+    else dot.classList.add("checking");
+
+    statusText.textContent = text || (connected ? "已连接" : "未连接");
+}
+
+function populateSettingsModels(models, selected) {
+    var select = document.getElementById("settingsModel");
+    select.innerHTML = "";
+
+    if (!models || models.length === 0) {
+        select.innerHTML = '<option value="">请先检测后端</option>';
+        return;
+    }
+
+    models.forEach(function (name) {
+        var opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        if (name === selected) opt.selected = true;
+        select.appendChild(opt);
+    });
+}
+
+async function detectFromSettings() {
+    var baseUrl = document.getElementById("settingsApiUrl").value.trim();
+    var type = document.getElementById("settingsType").value;
+
+    if (!baseUrl) {
+        showToast("请输入 API 地址", "error");
+        return;
+    }
+
+    // 去掉末尾斜杠
+    baseUrl = baseUrl.replace(/\/+$/, "");
+
+    updateSettingsStatus(null, "检测中...");
+
+    var result = await detectBackend(baseUrl, type);
+
+    if (result.success) {
+        updateSettingsStatus(true, "已连接");
+        populateSettingsModels(result.models, result.models[0]);
+        settingsTempBackend = {
+            baseUrl: result.baseUrl,
+            type: result.type,
+            models: result.models
+        };
+        showToast("后端连接成功", "success");
+    } else {
+        updateSettingsStatus(false, "连接失败: " + result.error);
+        populateSettingsModels([]);
+        settingsTempBackend = null;
+        showToast("连接失败: " + result.error, "error");
+    }
+}
+
+function saveSettings() {
+    var baseUrl = document.getElementById("settingsApiUrl").value.trim();
+    var type = document.getElementById("settingsType").value;
+    var model = document.getElementById("settingsModel").value;
+    var apiKey = document.getElementById("settingsApiKey").value.trim();
+
+    if (!baseUrl) {
+        showToast("请输入 API 地址", "error");
+        return;
+    }
+
+    if (!model) {
+        showToast("请选择模型", "error");
+        return;
+    }
+
+    baseUrl = baseUrl.replace(/\/+$/, "");
+
+    var models = settingsTempBackend
+        ? settingsTempBackend.models
+        : (currentBackend ? currentBackend.models : [model]);
+
+    var config = {
+        name: type === "ollama" ? "Ollama" : "Custom",
+        baseUrl: baseUrl,
+        type: type,
+        models: models,
+        model: model,
+        apiKey: apiKey
+    };
+
+    saveBackendConfig(config);
+    currentBackend = config;
+    CONFIG.model = model;
+    CONFIG.apiUrl = getChatUrl(config);
+
+    closeSettings();
+    showToast("设置已保存", "success");
+}
+
 // ========== 导出菜单 ==========
 function toggleExportMenu() {
-    const menu = document.getElementById("exportMenu");
-    const btn = document.getElementById("btnExport");
-    const isOpen = menu.classList.contains("show");
+    var menu = document.getElementById("exportMenu");
+    var btn = document.getElementById("btnExport");
+    var isOpen = menu.classList.contains("show");
 
     if (isOpen) {
         menu.classList.remove("show");
     } else {
-        const rect = btn.getBoundingClientRect();
+        var rect = btn.getBoundingClientRect();
         menu.style.top = (rect.bottom + 4) + "px";
         menu.style.left = (rect.right - 160) + "px";
         menu.classList.add("show");
@@ -50,7 +207,7 @@ function toggleExportMenu() {
 }
 
 function handleExport(format) {
-    const conv = getActive();
+    var conv = getActive();
     if (!conv || conv.messages.length === 0) return;
 
     if (format === "markdown") exportAsMarkdown(conv);
@@ -60,20 +217,20 @@ function handleExport(format) {
 }
 
 // ========== 快捷模板管理 ==========
-let templates = [];
-let templatesPanelOpen = false;
+var templates = [];
+var templatesPanelOpen = false;
 
 function loadTemplates() {
     try {
-        const saved = localStorage.getItem(CONFIG.templatesKey);
+        var saved = localStorage.getItem(CONFIG.templatesKey);
         if (saved) {
             templates = JSON.parse(saved);
         } else {
-            templates = [...CONFIG.defaultTemplates];
+            templates = CONFIG.defaultTemplates.slice();
             saveTemplates();
         }
-    } catch {
-        templates = [...CONFIG.defaultTemplates];
+    } catch (e) {
+        templates = CONFIG.defaultTemplates.slice();
     }
 }
 
@@ -82,24 +239,24 @@ function saveTemplates() {
 }
 
 function renderTemplates() {
-    const list = document.getElementById("templatesList");
+    var list = document.getElementById("templatesList");
 
     if (templates.length === 0) {
         list.innerHTML = '<span style="color:var(--muted);font-size:0.8rem;">暂无模板，点击 + 添加</span>';
         return;
     }
 
-    list.innerHTML = templates.map((t, i) => `
-        <div class="template-chip" data-index="${i}">
-            <span class="template-text">${escapeHtml(t)}</span>
-            <button class="template-delete" data-index="${i}" title="删除">×</button>
-        </div>
-    `).join("");
+    list.innerHTML = templates.map(function (t, i) {
+        return '<div class="template-chip" data-index="' + i + '">' +
+            '<span class="template-text">' + escapeHtml(t) + '</span>' +
+            '<button class="template-delete" data-index="' + i + '" title="删除">×</button>' +
+            '</div>';
+    }).join("");
 
-    list.querySelectorAll(".template-chip").forEach(chip => {
-        chip.addEventListener("click", (e) => {
+    list.querySelectorAll(".template-chip").forEach(function (chip) {
+        chip.addEventListener("click", function (e) {
             if (e.target.classList.contains("template-delete")) return;
-            const input = document.getElementById("userInput");
+            var input = document.getElementById("userInput");
             input.value = chip.querySelector(".template-text").textContent;
             input.focus();
             autoResize(input);
@@ -107,10 +264,10 @@ function renderTemplates() {
         });
     });
 
-    list.querySelectorAll(".template-delete").forEach(btn => {
-        btn.addEventListener("click", (e) => {
+    list.querySelectorAll(".template-delete").forEach(function (btn) {
+        btn.addEventListener("click", function (e) {
             e.stopPropagation();
-            const idx = parseInt(btn.dataset.index);
+            var idx = parseInt(btn.dataset.index);
             templates.splice(idx, 1);
             saveTemplates();
             renderTemplates();
@@ -119,8 +276,8 @@ function renderTemplates() {
 }
 
 function toggleTemplatesPanel() {
-    const panel = document.getElementById("templatesPanel");
-    const btn = document.getElementById("btnTemplates");
+    var panel = document.getElementById("templatesPanel");
+    var btn = document.getElementById("btnTemplates");
     templatesPanelOpen = !templatesPanelOpen;
 
     if (templatesPanelOpen) {
@@ -134,11 +291,11 @@ function toggleTemplatesPanel() {
 }
 
 function showAddTemplateModal() {
-    const modal = document.getElementById("templateModal");
-    const input = document.getElementById("templateInput");
+    var modal = document.getElementById("templateModal");
+    var input = document.getElementById("templateInput");
     modal.classList.remove("hidden");
     input.value = "";
-    setTimeout(() => input.focus(), 50);
+    setTimeout(function () { input.focus(); }, 50);
 }
 
 function hideAddTemplateModal() {
@@ -146,11 +303,11 @@ function hideAddTemplateModal() {
 }
 
 function addTemplate() {
-    const input = document.getElementById("templateInput");
-    const text = input.value.trim();
+    var input = document.getElementById("templateInput");
+    var text = input.value.trim();
     if (!text) return;
 
-    if (!templates.includes(text)) {
+    if (templates.indexOf(text) === -1) {
         templates.push(text);
         saveTemplates();
     }
@@ -164,16 +321,12 @@ function addTemplate() {
 
 // ========== 事件绑定 ==========
 function bindEvents() {
-    const input = document.getElementById("userInput");
+    var input = document.getElementById("userInput");
 
-    // 发送
     document.getElementById("btnSend").addEventListener("click", send);
-
-    // 停止
     document.getElementById("btnStop").addEventListener("click", stopGeneration);
 
-    // 新建对话
-    document.getElementById("btnNew").addEventListener("click", () => {
+    document.getElementById("btnNew").addEventListener("click", function () {
         if (isGenerating) return;
         createConversation();
         renderTabs();
@@ -181,44 +334,52 @@ function bindEvents() {
         input.focus();
     });
 
-    // 输入框
-    input.addEventListener("keydown", (e) => {
+    input.addEventListener("keydown", function (e) {
         if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault();
             send();
         }
     });
 
-    input.addEventListener("input", () => autoResize(input));
+    input.addEventListener("input", function () { autoResize(input); });
 
-    // 字体大小
     document.getElementById("btnFontUp").addEventListener("click", increaseFontSize);
     document.getElementById("btnFontDown").addEventListener("click", decreaseFontSize);
 
-    // 导出菜单
-    document.getElementById("btnExport").addEventListener("click", (e) => {
+    // 设置
+    document.getElementById("btnSettings").addEventListener("click", openSettings);
+    document.getElementById("btnSettingsClose").addEventListener("click", closeSettings);
+    document.getElementById("btnSettingsDetect").addEventListener("click", detectFromSettings);
+    document.getElementById("btnSettingsSave").addEventListener("click", saveSettings);
+
+    document.getElementById("settingsModal").addEventListener("click", function (e) {
+        if (e.target === document.getElementById("settingsModal")) closeSettings();
+    });
+
+    // 导出
+    document.getElementById("btnExport").addEventListener("click", function (e) {
         e.stopPropagation();
         toggleExportMenu();
     });
 
-    document.querySelectorAll(".export-item").forEach(btn => {
-        btn.addEventListener("click", (e) => {
+    document.querySelectorAll(".export-item").forEach(function (btn) {
+        btn.addEventListener("click", function (e) {
             e.stopPropagation();
             handleExport(btn.dataset.format);
         });
     });
 
-    document.addEventListener("click", () => {
+    document.addEventListener("click", function () {
         document.getElementById("exportMenu").classList.remove("show");
     });
 
     // 快捷模板
-    document.getElementById("btnTemplates").addEventListener("click", (e) => {
+    document.getElementById("btnTemplates").addEventListener("click", function (e) {
         e.stopPropagation();
         toggleTemplatesPanel();
     });
 
-    document.getElementById("btnAddTemplate").addEventListener("click", (e) => {
+    document.getElementById("btnAddTemplate").addEventListener("click", function (e) {
         e.stopPropagation();
         showAddTemplateModal();
     });
@@ -226,18 +387,16 @@ function bindEvents() {
     document.getElementById("btnCancelTemplate").addEventListener("click", hideAddTemplateModal);
     document.getElementById("btnConfirmTemplate").addEventListener("click", addTemplate);
 
-    document.getElementById("templateInput").addEventListener("keydown", (e) => {
+    document.getElementById("templateInput").addEventListener("keydown", function (e) {
         if (e.key === "Enter") addTemplate();
         if (e.key === "Escape") hideAddTemplateModal();
     });
 
-    document.getElementById("templateModal").addEventListener("click", (e) => {
-        if (e.target === document.getElementById("templateModal")) {
-            hideAddTemplateModal();
-        }
+    document.getElementById("templateModal").addEventListener("click", function (e) {
+        if (e.target === document.getElementById("templateModal")) hideAddTemplateModal();
     });
 
-    document.addEventListener("click", (e) => {
+    document.addEventListener("click", function (e) {
         if (templatesPanelOpen &&
             !e.target.closest("#templatesPanel") &&
             !e.target.closest("#btnTemplates")) {
@@ -245,15 +404,12 @@ function bindEvents() {
         }
     });
 
-    // ========== 搜索事件 ==========
-    document.addEventListener("keydown", (e) => {
+    // 搜索
+    document.addEventListener("keydown", function (e) {
         if (e.key === "/" && (e.ctrlKey || e.metaKey)) {
             e.preventDefault();
-            if (searchState.isOpen) {
-                closeSearch();
-            } else {
-                openSearch();
-            }
+            if (searchState.isOpen) closeSearch();
+            else openSearch();
             return;
         }
 
@@ -279,7 +435,7 @@ function bindEvents() {
         }
     });
 
-    document.getElementById("searchInput").addEventListener("input", (e) => {
+    document.getElementById("searchInput").addEventListener("input", function (e) {
         searchState.query = e.target.value;
         highlightMatches(searchState.query);
     });
@@ -287,10 +443,14 @@ function bindEvents() {
     document.getElementById("btnSearchPrev").addEventListener("click", searchPrev);
     document.getElementById("btnSearchNext").addEventListener("click", searchNext);
     document.getElementById("btnSearchClose").addEventListener("click", closeSearch);
+    document.getElementById("btnScrollBottom").addEventListener("click", () => {
+        const chatBox = document.getElementById("chatBox");
+        if (chatBox) chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: "smooth" });
+    });
 }
 
 // ========== 初始化 ==========
-function init() {
+async function init() {
     initMarkdown();
     loadFromStorage();
     loadFontSize();
@@ -298,6 +458,14 @@ function init() {
 
     if (conversations.length === 0) {
         createConversation();
+    }
+
+    // 后端检测
+    var backend = await autoDetect();
+    if (backend) {
+        currentBackend = backend;
+        CONFIG.model = backend.model;
+        CONFIG.apiUrl = getChatUrl(backend);
     }
 
     renderTabs();

@@ -43,7 +43,6 @@ function deleteConversation(id) {
 }
 
 function switchConversation(id) {
-    if (isGenerating) return;
     activeId = id;
     saveToStorage();
     renderTabs();

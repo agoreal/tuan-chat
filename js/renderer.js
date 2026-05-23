@@ -1,3 +1,4 @@
+if (typeof streamingState === "undefined") window.streamingState = null;
 // ========== 搜索状态 ==========
 let searchState = {
     query: "",
@@ -17,6 +18,13 @@ function renderChat() {
     const area = document.getElementById("chatArea");
     const scrollBtn = document.getElementById("btnScrollBottom");
     const conv = getActive();
+
+    // 无后端时显示引导页
+    if (!currentBackend) {
+        area.querySelectorAll(".chat-box, .empty-state, .toc").forEach(function (el) { el.remove(); });
+        showOnboarding();
+        return;
+    }
 
     // 删除旧内容（保留按钮和搜索栏）
     area.querySelectorAll(".chat-box, .empty-state, .toc").forEach(el => el.remove());
@@ -44,8 +52,23 @@ function renderChat() {
             return `<div class="message assistant" data-msg-index="${i}">${renderMarkdown(m.content)}</div>`;
         }
     }).join("");
+    // 如果当前对话正在生成，附加流式内容
+    if (streamingState && streamingState.convId === conv.id) {
+        const assistantDiv = document.createElement("div");
+        assistantDiv.className = "message assistant";
+        assistantDiv.dataset.msgIndex = conv.messages.length;
+        assistantDiv.innerHTML = renderMarkdown(streamingState.content || "");
+        chatBox.appendChild(assistantDiv);
+        streamingState.element = assistantDiv;
+    }
 
     area.insertBefore(chatBox, scrollBtn);
+    // 滚动监听
+    chatBox.addEventListener("scroll", () => {
+        if (scrollBtn) {
+            scrollBtn.classList.toggle("hidden", isAtBottom(chatBox));
+        }
+    })
     scrollToBottom();
 
     // 构建目录
@@ -299,4 +322,132 @@ function searchPrev() {
     if (searchState.matches.length === 0) return;
     searchState.currentIndex = (searchState.currentIndex - 1 + searchState.matches.length) % searchState.matches.length;
     activateMatch(searchState.currentIndex);
+}
+// ========== 引导页 ==========
+function showOnboarding() {
+    var area = document.getElementById("chatArea");
+    var scrollBtn = document.getElementById("btnScrollBottom");
+
+    area.querySelectorAll(".chat-box, .empty-state, .toc").forEach(function (el) { el.remove(); });
+
+    var os = detectOS();
+
+    var windowsSteps = '<div class="onboarding-step">' +
+        '<span class="step-num">1</span>' +
+        '<div class="step-content">' +
+        '<div class="step-title">打开"系统环境变量"设置</div>' +
+        '<div class="step-detail">按 Win+R，输入 <span class="step-cmd">systempropertiesadvanced</span>，回车<br>点击"环境变量"按钮</div>' +
+        '</div></div>' +
+        '<div class="onboarding-step">' +
+        '<span class="step-num">2</span>' +
+        '<div class="step-content">' +
+        '<div class="step-title">新建系统变量</div>' +
+        '<div class="step-detail">变量名：<span class="step-cmd">OLLAMA_ORIGINS</span><br>变量值：<span class="step-cmd">*</span></div>' +
+        '</div></div>' +
+        '<div class="onboarding-step">' +
+        '<span class="step-num">3</span>' +
+        '<div class="step-content">' +
+        '<div class="step-title">重启 Ollama</div>' +
+        '<div class="step-detail">关闭 Ollama 托盘图标，重新启动</div>' +
+        '</div></div>';
+
+    var macSteps = '<div class="onboarding-step">' +
+        '<span class="step-num">1</span>' +
+        '<div class="step-content">' +
+        '<div class="step-title">设置环境变量</div>' +
+        '<div class="step-detail">打开终端，执行：<br><span class="step-cmd">launchctl setenv OLLAMA_ORIGINS "*"</span></div>' +
+        '</div></div>' +
+        '<div class="onboarding-step">' +
+        '<span class="step-num">2</span>' +
+        '<div class="step-content">' +
+        '<div class="step-title">重启 Ollama</div>' +
+        '<div class="step-detail">退出 Ollama 应用，重新打开</div>' +
+        '</div></div>';
+
+    var linuxSteps = '<div class="onboarding-step">' +
+        '<span class="step-num">1</span>' +
+        '<div class="step-content">' +
+        '<div class="step-title">编辑 Ollama 服务文件</div>' +
+        '<div class="step-detail">执行：<span class="step-cmd">sudo systemctl edit ollama.service</span></div>' +
+        '</div></div>' +
+        '<div class="onboarding-step">' +
+        '<span class="step-num">2</span>' +
+        '<div class="step-content">' +
+        '<div class="step-title">添加环境变量</div>' +
+        '<div class="step-detail">在 [Service] 下添加：<br><span class="step-cmd">Environment="OLLAMA_ORIGINS=*"</span></div>' +
+        '</div></div>' +
+        '<div class="onboarding-step">' +
+        '<span class="step-num">3</span>' +
+        '<div class="step-content">' +
+        '<div class="step-title">重启服务</div>' +
+        '<div class="step-detail"><span class="step-cmd">sudo systemctl daemon-reload</span><br><span class="step-cmd">sudo systemctl restart ollama</span></div>' +
+        '</div></div>';
+
+    var corsSteps = os === "windows" ? windowsSteps : (os === "macos" ? macSteps : linuxSteps);
+
+    var html = '<div class="onboarding">' +
+        '<div class="onboarding-card">' +
+        '<div class="onboarding-title">欢迎使用 TuanChat</div>' +
+        '<div class="onboarding-subtitle">未检测到后端服务，请按以下步骤操作</div>' +
+        '<div class="onboarding-steps">' +
+        '<div class="onboarding-step">' +
+        '<span class="step-num">1</span>' +
+        '<div class="step-content">' +
+        '<div class="step-title">下载安装 Ollama</div>' +
+        '<div class="step-detail">前往 <a class="step-link" href="https://ollama.com" target="_blank">ollama.com</a> 下载安装</div>' +
+        '</div></div>' +
+        '<div class="onboarding-step">' +
+        '<span class="step-num">2</span>' +
+        '<div class="step-content">' +
+        '<div class="step-title">设置 CORS（允许浏览器访问）</div>' +
+        corsSteps +
+        '</div></div>' +
+        '<div class="onboarding-step">' +
+        '<span class="step-num">3</span>' +
+        '<div class="step-content">' +
+        '<div class="step-title">启动 Ollama</div>' +
+        '<div class="step-detail">打开终端，执行：<br><span class="step-cmd">ollama serve</span></div>' +
+        '</div></div>' +
+        '<div class="onboarding-step">' +
+        '<span class="step-num">4</span>' +
+        '<div class="step-content">' +
+        '<div class="step-title">下载模型</div>' +
+        '<div class="step-detail">执行：<span class="step-cmd">ollama pull qwen2.5:7b</span></div>' +
+        '</div></div>' +
+        '</div>' +
+        '<div class="onboarding-actions">' +
+        '<button class="onboarding-btn secondary" id="btnOnboardingSettings">打开设置</button>' +
+        '<button class="onboarding-btn primary" id="btnOnboardingRetry">重新检测</button>' +
+        '</div>' +
+        '</div></div>';
+
+    var onboarding = document.createElement("div");
+    onboarding.innerHTML = html;
+    area.insertBefore(onboarding.firstElementChild, scrollBtn);
+
+    document.getElementById("btnOnboardingRetry").addEventListener("click", async function () {
+        showToast("正在检测后端...", "info");
+        var backend = await autoDetect();
+        if (backend) {
+            currentBackend = backend;
+            CONFIG.model = backend.model;
+            CONFIG.apiUrl = getChatUrl(backend);
+            showToast("连接成功: " + backend.name, "success");
+            renderChat();
+        } else {
+            showToast("未检测到后端服务", "error");
+        }
+    });
+
+    document.getElementById("btnOnboardingSettings").addEventListener("click", function () {
+        openSettings();
+    });
+}
+
+function detectOS() {
+    var ua = navigator.userAgent;
+    if (ua.indexOf("Win") !== -1) return "windows";
+    if (ua.indexOf("Mac") !== -1) return "macos";
+    if (ua.indexOf("Linux") !== -1) return "linux";
+    return "unknown";
 }

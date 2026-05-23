@@ -3,6 +3,10 @@ function escapeHtml(text) {
     div.textContent = text;
     return div.innerHTML;
 }
+// ========== 滚动工具 ==========
+function isAtBottom(el) {
+    return el.scrollHeight - el.scrollTop - el.clientHeight < 50;
+}
 
 function scrollToBottom() {
     const chatBox = document.getElementById("chatBox");

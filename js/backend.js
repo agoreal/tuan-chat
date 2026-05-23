@@ -91,11 +91,11 @@ function loadBackendConfig() {
  */
 async function autoDetect() {
     // 第一步：尝试上次保存的地址
-    var saved = loadBackendConfig();
+    const saved = loadBackendConfig();
     if (saved && saved.baseUrl && saved.type) {
-        var result = await detectBackend(saved.baseUrl, saved.type);
+        const result = await detectBackend(saved.baseUrl, saved.type);
         if (result.success) {
-            var model = (saved.model && result.models.indexOf(saved.model) !== -1)
+            const model = (saved.model && result.models.indexOf(saved.model) !== -1)
                 ? saved.model
                 : result.models[0];
             return {
@@ -110,25 +110,29 @@ async function autoDetect() {
     }
 
     // 第二步：并行扫描所有默认地址
-    var promises = CONFIG.defaultBackends.map(function(backend) {
-        return detectBackend(backend.baseUrl, backend.type).then(function(result) {
+    const promises = CONFIG.defaultBackends.map(backend => {
+        return detectBackend(backend.baseUrl, backend.type).then(result => {
             result.name = backend.name;
             return result;
         });
     });
 
-    var results = await Promise.allSettled(promises);
+    const results = await Promise.allSettled(promises);
 
-    for (var i = 0; i < results.length; i++) {
-        var r = results[i];
+    for (let i = 0; i < results.length; i++) {
+        const r = results[i];
         if (r.status === "fulfilled" && r.value.success) {
-            var found = r.value;
-            var config = {
+            const found = r.value;
+            // 优先用 config.js 里的默认模型（如果存在）
+            const model = (CONFIG.defaultModel && found.models.indexOf(CONFIG.defaultModel) !== -1)
+                ? CONFIG.defaultModel
+                : found.models[0];
+            const config = {
                 name: found.name,
                 baseUrl: found.baseUrl,
                 type: found.type,
                 models: found.models,
-                model: found.models[0],
+                model: model,
                 apiKey: ""
             };
             saveBackendConfig(config);

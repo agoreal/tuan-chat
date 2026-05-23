@@ -1,5 +1,6 @@
 const CONFIG = {
     // 默认值（会被 localStorage 覆盖）
+    defaultModel: "qwen2.5:7b",
     model: "qwen2.5:7b",
     apiUrl: "http://127.0.0.1:11434/api/chat",
     apiKey: "",
