@@ -1,61 +1,63 @@
-// ========== 极简测试框架 ==========
-const TestRunner = {
+// ========== 极简测试框架（支持异步）==========
+var TestRunner = {
     results: [],
     passed: 0,
     failed: 0,
 
-    test(name, fn) {
+    test: async function(name, fn) {
         try {
-            fn();
-            this.results.push({ name, status: "pass" });
+            await fn();
+            this.results.push({ name: name, status: "pass" });
             this.passed++;
         } catch (e) {
-            this.results.push({ name, status: "fail", error: e.message });
+            this.results.push({ name: name, status: "fail", error: e.message });
             this.failed++;
         }
     },
 
-    assert(condition, message) {
+    assert: function(condition, message) {
         if (!condition) throw new Error(message || "Assertion failed");
     },
 
-    assertEqual(actual, expected, message) {
+    assertEqual: function(actual, expected, message) {
         if (actual !== expected) {
-            const info = message ? message + " | " : "";
+            var info = message ? message + " | " : "";
             throw new Error(
-                `${info}Expected: ${JSON.stringify(expected)}, Got: ${JSON.stringify(actual)}`
+                info + "Expected: " + JSON.stringify(expected) + ", Got: " + JSON.stringify(actual)
             );
         }
     },
 
-    assertDeepEqual(actual, expected, message) {
+    assertDeepEqual: function(actual, expected, message) {
         if (JSON.stringify(actual) !== JSON.stringify(expected)) {
-            const info = message ? message + " | " : "";
+            var info = message ? message + " | " : "";
             throw new Error(
-                `${info}Expected: ${JSON.stringify(expected)}, Got: ${JSON.stringify(actual)}`
+                info + "Expected: " + JSON.stringify(expected) + ", Got: " + JSON.stringify(actual)
             );
         }
     },
 
-    render() {
-        const div = document.getElementById("results");
+    render: function() {
+        var div = document.getElementById("results");
         if (this.results.length === 0) {
             div.innerHTML = '<div class="no-tests">No tests found.</div>';
             return;
         }
 
-        div.innerHTML = this.results.map(r => {
-            const icon = r.status === "pass" ? "✓" : "✗";
-            const detail = r.error ? " — " + r.error : "";
-            return `<div class="result-line ${r.status}">${icon} ${r.name}${detail}</div>`;
-        }).join("") + `
-            <div class="summary ${this.failed > 0 ? "has-fail" : "all-pass"}">
-                ${this.passed} passed, ${this.failed} failed, ${this.results.length} total
-            </div>
-        `;
+        var html = "";
+        for (var i = 0; i < this.results.length; i++) {
+            var r = this.results[i];
+            var icon = r.status === "pass" ? "✓" : "✗";
+            var detail = r.error ? " — " + r.error : "";
+            html += '<div class="result-line ' + r.status + '">' + icon + " " + r.name + detail + "</div>";
+        }
+        html += '<div class="summary ' + (this.failed > 0 ? "has-fail" : "all-pass") + '">';
+        html += this.passed + " passed, " + this.failed + " failed, " + this.results.length + " total";
+        html += "</div>";
+        div.innerHTML = html;
     },
 
-    reset() {
+    reset: function() {
         this.results = [];
         this.passed = 0;
         this.failed = 0;
@@ -63,16 +65,17 @@ const TestRunner = {
     }
 };
 
-function test(name, fn) {
-    TestRunner.test(name, fn);
+async function test(name, fn) {
+    await TestRunner.test(name, fn);
 }
 
-function runAllTests() {
+async function runAllTests() {
     TestRunner.reset();
-    if (typeof runUtilsTests === "function") runUtilsTests();
-    if (typeof runConversationTests === "function") runConversationTests();
-    if (typeof runDetectionTests === "function") runDetectionTests();
-    if (typeof runErrorTests === "function") runErrorTests();
+    if (typeof runUtilsTests === "function") await runUtilsTests();
+    // alert("Running all tests. Click OK to start.");
+    if (typeof runConversationTests === "function") await runConversationTests();
+    if (typeof runDetectionTests === "function") await runDetectionTests();
+    if (typeof runErrorTests === "function") await runErrorTests();
     TestRunner.render();
 }
 
