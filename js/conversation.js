@@ -2,6 +2,7 @@ let conversations = [];
 let activeId = null;
 let isGenerating = false;
 let abortController = null;
+let streamingState = null; //{ convId, content, element }
 
 function loadFromStorage() {
     try {
